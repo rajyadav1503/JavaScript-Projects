@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Management Board</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title">Task Management Board</h1>
+      <p class="header-subtitle">Organize your work efficiently</p>
+    </div>
+    <button class="btn btn-theme" id="themeToggle" aria-label="Toggle theme">
+      <span class="theme-icon" id="themeIcon">☀</span>
+    </button>
+  </header>
+
+  <!-- Controls: Search, Filters, Stats -->
+  <section class="controls">
+    <div class="controls-row">
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          class="input"
+          placeholder="Search tasks..."
+          aria-label="Search tasks"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="filterPriority">Priority</label>
+        <select id="filterPriority" class="input select">
+          <option value="all">All</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="filterStatus">Status</label>
+        <select id="filterStatus" class="input select">
+          <option value="all">All</option>
+          <option value="todo">To Do</option>
+          <option value="progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" id="addTaskBtn">+ Add Task</button>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats">
+      <div class="stat-card stat-total">
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-card stat-todo">
+        <span class="stat-value" id="statTodo">0</span>
+        <span class="stat-label">To Do</span>
+      </div>
+      <div class="stat-card stat-progress">
+        <span class="stat-value" id="statProgress">0</span>
+        <span class="stat-label">In Progress</span>
+      </div>
+      <div class="stat-card stat-completed">
+        <span class="stat-value" id="statCompleted">0</span>
+        <span class="stat-label">Completed</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kanban Board -->
+  <main class="board" id="board">
+    <!-- To Do Column -->
+    <div class="column" data-status="todo">
+      <div class="column-header">
+        <span class="column-dot dot-todo"></span>
+        <h2 class="column-title">To Do</h2>
+        <span class="column-count" id="countTodo">0</span>
+      </div>
+      <div class="column-body" id="colTodo" data-status="todo">
+        <p class="empty-state">No tasks yet</p>
+      </div>
+    </div>
+
+    <!-- In Progress Column -->
+    <div class="column" data-status="progress">
+      <div class="column-header">
+        <span class="column-dot dot-progress"></span>
+        <h2 class="column-title">In Progress</h2>
+        <span class="column-count" id="countProgress">0</span>
+      </div>
+      <div class="column-body" id="colProgress" data-status="progress">
+        <p class="empty-state">No tasks yet</p>
+      </div>
+    </div>
+
+    <!-- Completed Column -->
+    <div class="column" data-status="completed">
+      <div class="column-header">
+        <span class="column-dot dot-completed"></span>
+        <h2 class="column-title">Completed</h2>
+        <span class="column-count" id="countCompleted">0</span>
+      </div>
+      <div class="column-body" id="colCompleted" data-status="completed">
+        <p class="empty-state">No tasks yet</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Overlay -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Add Task</h2>
+        <button class="btn-close" id="modalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="taskForm" class="modal-form" novalidate>
+        <input type="hidden" id="taskId" />
+
+        <div class="form-group">
+          <label class="form-label" for="taskTitle">Title *</label>
+          <input type="text" id="taskTitle" class="input" placeholder="Enter task title" required />
+          <span class="form-error" id="titleError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="taskDescription">Description</label>
+          <textarea id="taskDescription" class="input textarea" rows="3" placeholder="Enter task description"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="taskPriority">Priority</label>
+            <select id="taskPriority" class="input select">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="taskDueDate">Due Date</label>
+            <input type="date" id="taskDueDate" class="input" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="taskStatus">Status</label>
+          <select id="taskStatus" class="input select">
+            <option value="todo">To Do</option>
+            <option value="progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" id="modalCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSubmit">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation -->
+  <div class="modal-overlay" id="confirmOverlay">
+    <div class="modal modal-confirm">
+      <div class="modal-header">
+        <h2 class="modal-title">Delete Task</h2>
+        <button class="btn-close" id="confirmClose" aria-label="Close">&times;</button>
+      </div>
+      <p class="confirm-text">Are you sure you want to delete this task? This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="confirmCancel">Cancel</button>
+        <button class="btn btn-danger" id="confirmDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
